@@ -1,0 +1,102 @@
+/* Lo-fi 畫面共用樣式（prepare_version.py 複製進每一版，不要在畫面頁裡改）。
+   灰階線框：讓人專心在流程與內容，不在配色。class 的用法見 screen-rules.md。 */
+*{box-sizing:border-box}
+[hidden]{display:none!important}  /* 有 display 的 class 也要被 hidden 蓋過 */
+html,body{margin:0}
+body{font:15px/1.55 system-ui,-apple-system,"Segoe UI","Microsoft JhengHei","PingFang TC",sans-serif;color:#222;background:#f2f2f2}
+a{color:#222}
+h1{font-size:20px;margin:0 0 12px}
+h2{font-size:17px;margin:20px 0 8px}
+h3{font-size:15px;margin:16px 0 6px}
+p{margin:6px 0}
+
+/* ---------- 應用程式外框 ---------- */
+.app{min-height:100vh;display:flex;flex-direction:column;container-type:inline-size}
+/* .app 是容器：裡面的 position:fixed 以 .app 為準，所以對話框（.dialog-back）放在 .app 外面、body 底下 */
+.app-bar{display:flex;align-items:center;gap:16px;padding:0 16px;height:52px;background:#fff;border-bottom:2px solid #bbb;flex-wrap:wrap}
+.app-name{font-weight:700;white-space:nowrap}
+.app-nav{display:flex;gap:4px;flex-wrap:wrap}
+.app-nav a{padding:6px 12px;border-radius:6px;text-decoration:none;color:#444}
+.app-nav a.on{background:#ddd;color:#111;font-weight:600}
+.app-user{margin-left:auto;color:#666;font-size:13px}
+.app-body{flex:1;display:flex}
+.app-side{width:200px;flex:none;background:#fff;border-right:1px solid #ccc;padding:12px 8px}
+.app-side a{display:block;padding:8px 10px;border-radius:6px;text-decoration:none;color:#444}
+.app-side a.on{background:#ddd;color:#111;font-weight:600}
+.app-main{flex:1;min-width:0;padding:20px 20px 72px;max-width:1100px} /* 下方留給左下角的「情境」切換 */
+
+/* ---------- 區塊 ---------- */
+.card{background:#fff;border:1px solid #ccc;border-radius:8px;padding:16px;margin:0 0 16px}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
+.toolbar .grow{flex:1}
+.muted{color:#777;font-size:13px}
+.empty{padding:32px 16px;text-align:center;color:#666;border:1px dashed #bbb;border-radius:8px;background:#fafafa}
+.img{background:repeating-linear-gradient(45deg,#e4e4e4 0 10px,#eee 10px 20px);border:1px solid #ccc;border-radius:6px;min-height:80px;display:flex;align-items:center;justify-content:center;color:#888;font-size:13px}
+
+/* ---------- 按鈕 ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 16px;border:1px solid #888;border-radius:6px;background:#fff;color:#222;font:inherit;text-decoration:none;cursor:pointer}
+.btn-primary{background:#444;border-color:#444;color:#fff}
+.btn-danger{border-color:#a33;color:#a33}
+.btn:disabled,.btn[aria-disabled="true"]{opacity:.45;cursor:not-allowed}
+.btn-link{border:0;background:none;padding:0;min-height:0;text-decoration:underline;cursor:pointer;font:inherit;color:#222}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+
+/* ---------- 表單 ---------- */
+.form{display:grid;gap:14px;max-width:560px}
+.field{display:grid;gap:4px}
+.field label{font-weight:600;font-size:14px}
+.field .req{color:#a33;margin-left:2px}
+.field .hint{color:#777;font-size:13px}
+input,select,textarea{font:inherit;padding:8px 10px;border:1px solid #999;border-radius:6px;background:#fff;min-height:40px;width:100%}
+textarea{min-height:90px;resize:vertical}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+.field.bad input,.field.bad select,.field.bad textarea{border-color:#a33;border-width:2px}
+.field-msg{color:#a33;font-size:13px}
+
+/* ---------- 列表與明細 ---------- */
+.table-wrap{overflow-x:auto;background:#fff;border:1px solid #ccc;border-radius:8px}
+table.list{width:100%;border-collapse:collapse}
+table.list th,table.list td{padding:10px 12px;border-bottom:1px solid #e2e2e2;text-align:left;vertical-align:top}
+table.list th{background:#eee;font-size:13px;white-space:nowrap}
+table.list tr:last-child td{border-bottom:0}
+dl.detail{display:grid;grid-template-columns:max-content 1fr;gap:8px 16px;margin:0}
+dl.detail dt{color:#666}
+dl.detail dd{margin:0}
+.tag{display:inline-block;padding:1px 8px;border:1px solid #999;border-radius:10px;font-size:12px;background:#f6f6f6;white-space:nowrap}
+.pager{display:flex;gap:6px;justify-content:flex-end;align-items:center;margin-top:10px;font-size:13px}
+
+/* ---------- 訊息 ---------- */
+.msg{padding:10px 14px;border-radius:6px;border:1px solid #999;background:#fff;margin:0 0 12px}
+.msg-ok{border-left:6px solid #555}
+.msg-error{border-left:6px solid #a33;color:#7a1f1f}
+.msg-info{border-left:6px solid #999}
+.dialog-back{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.dialog{background:#fff;border-radius:10px;padding:20px;max-width:420px;width:100%;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+
+/* ---------- 標記：待確認、AI 暫定（內容由 data-mark 決定，元素本身保持空白） ---------- */
+.mark{display:inline-block;margin-left:4px;padding:0 6px;border-radius:4px;font-size:11px;line-height:18px;vertical-align:middle;white-space:nowrap}
+.mark[data-mark^="Q-"]{background:#fff3cd;border:1px solid #d4a017;color:#6b4e00}
+.mark[data-mark^="Q-"]::after{content:"⚠ 待確認 " attr(data-mark)}
+.mark[data-mark^="A-"]{background:#e8eefc;border:1px solid #7d94d6;color:#2b3f7a}
+.mark[data-mark^="A-"]::after{content:"ⓐ AI 暫定 " attr(data-mark)}
+
+/* ---------- 情境切換（app.js 產生） ---------- */
+.state-switch{position:fixed;left:12px;bottom:12px;z-index:40;background:#333;color:#fff;border-radius:8px;padding:6px 10px;font-size:12px;display:flex;gap:6px;align-items:center;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.state-switch select{min-height:0;width:auto;padding:2px 6px;font-size:12px}
+
+/* ---------- 入口頁 ---------- */
+.entry{max-width:880px;margin:0 auto;padding:32px 20px}
+.entry ul{padding-left:20px}
+
+/* ---------- 窄螢幕（手機）：用容器查詢，走查時畫面寬度照 Persona 的裝置縮窄也會生效 ---------- */
+@container (max-width:640px){
+  .app-bar{height:auto;padding:8px 12px;gap:8px}
+  .app-body{flex-direction:column}
+  .app-side{width:auto;border-right:0;border-bottom:1px solid #ccc;display:flex;overflow-x:auto;padding:4px}
+  .app-side a{white-space:nowrap}
+  .app-main{padding:12px 12px 72px}
+  .form{max-width:none}
+  .actions .btn{flex:1}
+  dl.detail{grid-template-columns:1fr}
+  dl.detail dd{margin-bottom:6px}
+}

@@ -1,0 +1,25 @@
+# 公司內部規範，只留在本機（這個 repo 是公開的）
+docs/brand-colors.md
+docs/k8s-deploy.md
+
+# Node／Vite
+node_modules/
+dist/
+*.local
+
+# 測試產出
+test-results/
+playwright-report/
+coverage/
+
+# 環境設定與 secret（規範：secret 不進 repo）
+.env
+.env.*
+!.env.example
+
+# 編輯器與系統
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>練是非題｜BJCP 筆試範本複習</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="SCR-003">
+<div class="app">
+  <header class="app-bar">
+    <span class="app-name">BJCP 筆試範本複習</span>
+    <nav class="app-nav"><a href="SCR-001.html">背範本</a><a href="SCR-003.html" class="on">練是非題</a><a href="SCR-002.html">準備方向</a></nav>
+    <span class="app-user"><span class="muted">示範時間 2027/1/4（一）20:00　示範題目 24 題</span></span>
+  </header>
+  <div class="app-body" data-state="初始"><main class="app-main">
+    <h1>練是非題</h1>
+    <div class="card" data-ears="US-005-E5">
+      <p>正式考試有 20 題是非題，答對不加分，答錯或沒回答每題扣 0.5 分</p>
+      <p class="muted">抽 20 題：從 124 題隨機抽出，題目不重複，和正式考試的題數相同。</p>
+      <p class="muted">練全部 124 題：全部題目隨機排序，每題出現一次，不計算扣分。</p>
+      <p class="muted">示範只有 24 題，所以「練全部 124 題」會列出這 24 題。</p>
+      <p class="muted">還沒交卷就離開這個畫面，作答不會保留。</p>
+      <div class="actions"><button type="button" class="btn btn-primary" data-start="20">抽 20 題</button><button type="button" class="btn" data-start="all">練全部 124 題</button></div>
+    </div>
+  </main></div>
+  <div class="app-body" data-state="作答中" hidden><main class="app-main">
+    <h1>練是非題</h1>
+    <p class="muted"><span data-total>20</span> 題都在這一頁，可以跳著答，交卷前都能改。</p>
+    <p class="muted" data-only="all" hidden>練全部：隨機排序，每題出現一次。示範只有 24 題，正式使用時會列出全部 124 題。</p>
+    <div class="table-wrap" data-ears="US-005-E1 US-005-E7"><table class="list">
+      <thead><tr><th>順序</th><th>題號</th><th>題目內容</th><th>你的回答</th></tr></thead>
+      <tbody data-questions></tbody>
+    </table></div>
+    <div class="card" style="position:sticky;bottom:8px;margin:12px 0 0;padding:10px 16px;display:flex;justify-content:flex-end;align-items:center;gap:16px">
+      <b data-ears="US-005-E4" aria-live="polite">已回答 <span data-count>0</span>／<span data-total>20</span></b>
+      <button type="button" class="btn btn-primary" data-submit>交卷</button>
+    </div>
+  </main></div>
+  <div class="app-body" data-state="已交卷" hidden><main class="app-main">
+    <h1>這一輪的結果</h1>
+    <div data-ears="US-005-E2">
+      <div class="msg msg-info"><div data-only="20"><b>答對 <span data-right></span> 題，會被扣 <span data-lost></span> 分</b><br><span class="muted">答錯或沒回答每題扣 0.5 分</span></div>
+        <div data-only="all" hidden><b>答對 <span data-right></span>／<span data-total></span> 題</b><br><span class="muted">示範只有 24 題，正式使用時共 124 題</span></div>
+      </div>
+      <h2>答錯與沒回答的題目（<span data-wrong></span> 題）</h2>
+      <div class="table-wrap" data-ears="US-005-E3"><table class="list">
+        <thead><tr><th>順序</th><th>題號</th><th>題目內容</th><th>你的回答</th><th>正確答案</th></tr></thead>
+        <tbody data-misses></tbody>
+      </table></div>
+    </div>
+    <div class="actions"><button type="button" class="btn btn-primary" data-start="20">抽 20 題</button><button type="button" class="btn" data-start="all">練全部 124 題</button></div>
+  </main></div>
+  <div class="app-body" data-state="全部答對" hidden><main class="app-main">
+    <h1>這一輪的結果</h1>
+    <div class="msg msg-ok" data-ears="US-005-E6"><b data-only="20">全部答對，不會被扣分</b><b data-only="all" hidden>全部答對</b></div>
+    <div class="actions"><button type="button" class="btn btn-primary" data-start="20">抽 20 題</button><button type="button" class="btn" data-start="all">練全部 124 題</button></div>
+  </main></div>
+  <div class="app-body" data-state="查無資料" hidden><main class="app-main">
+    <h1>練是非題</h1>
+    <div class="empty">還沒有是非題</div>
+    <div class="actions"><button type="button" class="btn btn-primary" disabled>抽 20 題</button><button type="button" class="btn" disabled>練全部 124 題</button></div>
+  </main></div>
+  <div class="app-body" data-state="錯誤：系統" hidden><main class="app-main"><div class="msg msg-error">暫時讀不到題目，請重新整理</div></main></div>
+</div>
+<template id="row"><tr>
+  <td data-order></td><td class="muted" data-no></td><td data-text lang="en"></td>
+  <td><div role="group" style="display:flex;gap:8px">
+    <button type="button" class="btn" data-pick="1" aria-pressed="false"><span data-dot aria-hidden="true" style="width:14px;height:14px;border:1px solid;border-radius:50%"></span>對</button>
+    <button type="button" class="btn" data-pick="0" aria-pressed="false"><span data-dot aria-hidden="true" style="width:14px;height:14px;border:1px solid;border-radius:50%"></span>錯</button>
+  </div></td>
+</tr></template>
+<script src="app.js"></script>
+<script>
+// 示範題目：[題號, 題目內容, 正確答案]
+const BANK = [
+  [2, "A judge director may also judge if this person does not know which entries belong to which entrants.", true],
+  [4, "A judge director may never judge, even without knowing which entries belong to which entrants.", false],
+  [7, "A person who knows which entries belong to which entrants may not judge.", true],
+  [10, "Only the steward is responsible for completing the Cover Sheets.", false],
+  [17, "Every flight should have at least one BJCP-ranked judge if possible.", true],
+  [21, "Judges may bring any food they like to the judging table.", false],
+  [24, "A judge may judge a category that he or she has entered, because entries carry no identifying marks.", false],
+  [28, "Judges may share beer samples with stewards if there is enough.", true],
+  [30, "Beers must always be judged in the order printed on the flight sheet.", false],
+  [35, "Taking a decongestant before judging is a good way to improve your sense of smell.", false],
+  [41, "The consensus score does not have to be the average of the judges' scores.", true],
+  [43, "Experienced judges should need about 10 minutes for each beer on average, including consensus.", true],
+  [44, "When scores differ, lower-ranked judges should give way to the highest-ranked judge.", false],
+  [48, "Only the judge director or the competition organizer can disqualify an entry.", true],
+  [55, "There is no need to smell the beer right after pouring it.", false],
+  [57, "A beer that scores above 40 does not need any feedback for improvement.", false],
+  [63, "Every beer should be tasted and scored, even a gusher.", true],
+  [75, "Judges should write their full name and judging rank on each scoresheet.", true],
+  [81, "The courteous lower limit for the score of a problematic beer is 13 points.", true],
+  [84, "Mechanical pencils are better than wooden pencils for filling out scoresheets.", true],
+  [92, "Novice is not an official BJCP judge rank.", true],
+  [112, "Master and Grand Master require the same minimum combined exam score.", true],
+  [123, "Stewards earn judging points if they taste the beers with the judges.", false],
+  [124, "Stewards at homebrew competitions earn experience points.", true]
+];
+const $ = s => document.querySelector(s);
+const word = v => (v ? "對" : "錯");
+const set = (s, v) => document.querySelectorAll(s).forEach(el => { el.textContent = v; });
+let round = [], answers = [];
+
+// mode："20" 抽 20 題；"all" 練全部（示範題目有幾題就列幾題）
+function draw(mode) {
+  const pool = BANK.slice(), size = mode === "all" ? BANK.length : 20;
+  document.querySelectorAll("[data-only]").forEach(el => { el.hidden = el.dataset.only !== mode; });
+  set("[data-total]", size);
+  round = [];
+  while (round.length < size) round.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+  answers = round.map(() => null);
+  $("[data-questions]").replaceChildren(...round.map((q, i) => {
+    const tr = $("#row").content.firstElementChild.cloneNode(true);
+    tr.dataset.i = i;
+    tr.querySelector("[data-order]").textContent = i + 1;
+    tr.querySelector("[data-no]").textContent = q[0];
+    tr.querySelector("[data-text]").textContent = q[1];
+    tr.querySelector("[role=group]").setAttribute("aria-label", `第 ${i + 1} 題`);
+    return tr;
+  }));
+  $("[data-count]").textContent = 0;
+}
+function pick(btn) {
+  const tr = btn.closest("tr");
+  answers[tr.dataset.i] = btn.dataset.pick === "1";
+  tr.querySelectorAll("[data-pick]").forEach(b => {
+    const on = b === btn;
+    b.setAttribute("aria-pressed", on);
+    b.style.fontWeight = on ? 700 : "";
+    b.style.boxShadow = on ? "inset 0 0 0 1px" : "";
+    b.querySelector("[data-dot]").style.borderWidth = on ? "5px" : "1px";
+  });
+  $("[data-count]").textContent = answers.filter(a => a !== null).length;
+}
+// 列出答錯與沒回答的題目，回傳有幾題
+function grade(qs, as) {
+  const miss = qs.map((q, i) => [i + 1, q[0], q[1], as[i] === null ? "沒有回答" : word(as[i]), word(q[2]), as[i] === q[2]]).filter(r => !r[5]);
+  set("[data-right]", qs.length - miss.length);
+  $("[data-lost]").textContent = miss.length * 0.5;
+  $("[data-wrong]").textContent = miss.length;
+  $("[data-misses]").replaceChildren(...miss.map(r => {
+    const tr = document.createElement("tr");
+    r.slice(0, 5).forEach((v, c) => {
+      const td = tr.insertCell();
+      td.textContent = v;
+      if (c === 1) td.className = "muted";
+      if (c === 2) td.lang = "en";
+      if (c > 2) td.style.cssText = "white-space:nowrap" + (c === 4 ? ";font-weight:700" : "");
+    });
+    return tr;
+  }));
+  return miss.length;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-start],[data-pick],[data-submit]");
+  if (!b) return;
+  if (b.hasAttribute("data-pick")) return pick(b);
+  if (b.hasAttribute("data-start")) { draw(b.dataset.start); App.state("作答中"); }
+  else App.state(grade(round, answers) ? "已交卷" : "全部答對");
+  scrollTo(0, 0);
+});
+// 按上一頁回來時也要從還沒開始的畫面開始
+addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
+// 用「情境」直接切過去時看到的內容：答錯 2 題、沒回答 1 題
+draw("20");
+grade(BANK.slice(0, 20), BANK.slice(0, 20).map((q, i) => (i === 8 ? null : i === 3 || i === 13 ? !q[2] : q[2])));
+</script>
+</body>
+</html>

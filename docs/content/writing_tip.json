@@ -1,0 +1,86 @@
+[
+  {
+    "question_type": "風格比較",
+    "tip_kind": "寫法模板",
+    "content": "Style 1：Aroma／Appearance／Flavor／Mouthfeel\nStyle 2：同上\nStyle 3：同上\nSimilarities\nDifferences：ingredients／history／process\nCommercial examples：每種風格一個",
+    "authority": "官方規定",
+    "tip_source": "https://www.bjcp.org/exam-certification/program/studying/beer-exam-study-guide/exam-descriptions/"
+  },
+  {
+    "question_type": "風格比較",
+    "tip_kind": "高分寫法提醒",
+    "content": "用條列寫，不畫表格；畫表格花時間，也會讓描述太短。",
+    "authority": "個人經驗",
+    "tip_source": "https://brewingbad.com/2024/01/bjcp-written-exam-how-to-answer-the-styles-question/"
+  },
+  {
+    "question_type": "風格比較",
+    "tip_kind": "高分寫法提醒",
+    "content": "也有人建議畫表格，每一格都寫一點，比較不會漏。兩種都試，選寫得快的。",
+    "authority": "個人經驗",
+    "tip_source": "https://www.gtabrews.ca/wp-content/uploads/2019/02/BJCPExamForDummies2013.pdf"
+  },
+  {
+    "question_type": "配方",
+    "tip_kind": "寫法模板",
+    "content": "Style description\nTarget parameters：batch size／OG／FG／IBU／color\nIngredients：amount／why／calculation\nProcedure：mash／boil／ferment／package",
+    "authority": "官方規定",
+    "tip_source": "https://www.bjcp.org/exam-certification/program/studying/beer-exam-study-guide/exam-descriptions/"
+  },
+  {
+    "question_type": "配方",
+    "tip_kind": "高分寫法提醒",
+    "content": "練到能用計算機在 20 分鐘內寫完，最多兩頁到兩頁半。",
+    "authority": "個人經驗",
+    "tip_source": "https://brewingbad.com/2024/02/bjcp-written-exam-how-to-answer-the-recipe-question/"
+  },
+  {
+    "question_type": "啤酒特性",
+    "tip_kind": "寫法模板",
+    "content": "每種特性各寫：Description and perception\nCauses and controls\nAppropriate and inappropriate styles",
+    "authority": "官方規定",
+    "tip_source": "https://www.bjcp.org/exam-certification/program/studying/beer-exam-study-guide/exam-descriptions/"
+  },
+  {
+    "question_type": "啤酒特性",
+    "tip_kind": "高分寫法提醒",
+    "content": "三種特性各分 5 分鐘。",
+    "authority": "個人經驗",
+    "tip_source": "https://brewingbad.com/2022/12/bjcp-written-exam-general-advice-and-t-f-questions/"
+  },
+  {
+    "question_type": "原料與製程",
+    "tip_kind": "寫法模板",
+    "content": "照題目列出的評分項目分段，每段先寫定義，再寫對啤酒的影響。",
+    "authority": "個人經驗",
+    "tip_source": "https://www.gtabrews.ca/wp-content/uploads/2019/02/BJCPExamForDummies2013.pdf"
+  },
+  {
+    "question_type": "原料與製程",
+    "tip_kind": "高分寫法提醒",
+    "content": "每一小題都要寫，不要留白；沒寫完整也有部分分數。",
+    "authority": "官方規定",
+    "tip_source": "https://www.bjcp.org/exam-certification/exam-program-overview/information-for-examinees/"
+  },
+  {
+    "question_type": "",
+    "tip_kind": "高分寫法提醒",
+    "content": "練習約 8 到 10 個月，後期幾乎每天計時寫一到兩題。",
+    "authority": "個人經驗",
+    "tip_source": "https://brewingbad.com/2023/12/how-i-got-a-93-out-of-100-at-the-bjcp-written-exam/"
+  },
+  {
+    "question_type": "",
+    "tip_kind": "高分寫法提醒",
+    "content": "時間分配：風格比較每題 18 分、配方 20 分、啤酒特性 15 分、原料與製程 12 分。",
+    "authority": "個人經驗",
+    "tip_source": "https://brewingbad.com/2022/12/bjcp-written-exam-general-advice-and-t-f-questions/"
+  },
+  {
+    "question_type": "",
+    "tip_kind": "高分寫法提醒",
+    "content": "整份考題至少從頭寫到尾練 2 到 3 次，確認手不會抽筋。",
+    "authority": "個人經驗",
+    "tip_source": "https://brewingbad.com/2022/12/bjcp-written-exam-general-advice-and-t-f-questions/"
+  }
+]
