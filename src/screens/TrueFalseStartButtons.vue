@@ -2,8 +2,8 @@
 import Button from 'primevue/button'
 import type { RoundMode } from './trueFalseRound'
 
-defineProps<{ disabled?: boolean }>()
-defineEmits<{ start: [mode: RoundMode] }>()
+defineProps<{ disabled?: boolean; showingAnswers?: boolean }>()
+defineEmits<{ start: [mode: RoundMode]; showAnswers: [] }>()
 </script>
 
 <template>
@@ -15,6 +15,14 @@ defineEmits<{ start: [mode: RoundMode] }>()
       variant="outlined"
       :disabled="disabled"
       @click="$emit('start', 'all')"
+    />
+    <Button
+      v-if="!showingAnswers"
+      label="看全部題目和答案"
+      severity="secondary"
+      variant="outlined"
+      :disabled="disabled"
+      @click="$emit('showAnswers')"
     />
   </div>
 </template>
