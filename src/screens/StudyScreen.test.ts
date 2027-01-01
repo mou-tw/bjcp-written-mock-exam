@@ -1,6 +1,7 @@
 import { mount, type VueWrapper } from '@vue/test-utils'
+import { createPinia } from 'pinia'
 import PrimeVue from 'primevue/config'
-import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AnswerSection, Question } from '../content/types'
 import StudyScreen from './StudyScreen.vue'
 
@@ -34,7 +35,7 @@ function section(
 function openScreen(questions: Question[], answerSections: AnswerSection[]) {
   return mount(StudyScreen, {
     props: { questions, answerSections },
-    global: { plugins: [PrimeVue] },
+    global: { plugins: [createPinia(), PrimeVue] },
   })
 }
 
@@ -55,6 +56,9 @@ beforeAll(() => {
     },
   )
 })
+
+beforeEach(() => localStorage.clear())
+afterEach(() => vi.restoreAllMocks())
 
 describe('study screen', () => {
   it('ISSUE_3_opens_the_first_question_in_study_order_that_has_an_answer', () => {
@@ -230,5 +234,67 @@ describe('study screen', () => {
 
     expect(screen.find('article img').exists()).toBe(false)
     expect(screen.get('article').text()).toContain(`Before ${html}`)
+  })
+
+  // Marks a question, then replaces what the browser kept, so the test does not know the key.
+  async function memorizeThenRewriteSaved(rewrite: (saved: string) => string) {
+    const screen = openScreen(
+      [question({ question_id: 'F1', title: 'Hops' })],
+      [section({ question_id: 'F1' })],
+    )
+    await button(screen, '標為背熟').trigger('click')
+    screen.unmount()
+    expect(localStorage.length).toBe(1)
+    const key = localStorage.key(0)!
+    localStorage.setItem(key, rewrite(localStorage.getItem(key)!))
+  }
+
+  it.each<[string, (saved: string) => string]>([
+    ['cut_off', (saved) => saved.slice(0, -5)],
+    ['not_an_object', () => '"F1"'],
+    ['without_a_list', (saved) => JSON.stringify({ version: JSON.parse(saved).version })],
+    ['with_a_wrong_list', (saved) => saved.replace('["F1"]', '"F1"')],
+    ['with_a_wrong_id', (saved) => saved.replace('["F1"]', '["F1",null]')],
+    ['of_unknown_version', (saved) => JSON.stringify({ ...JSON.parse(saved), version: 999 })],
+  ])('ISSUE_5_treats_saved_data_%s_as_nothing_memorized', async (_, rewrite) => {
+    await memorizeThenRewriteSaved(rewrite)
+
+    const screen = openScreen(
+      [question({ question_id: 'F1', title: 'Hops' })],
+      [section({ question_id: 'F1' })],
+    )
+    expect(screen.text()).not.toContain('已背熟')
+    await button(screen, '標為背熟').trigger('click')
+    expect(screen.get('article').text()).toContain('已背熟')
+  })
+
+  it('ISSUE_5_keeps_working_when_the_browser_refuses_storage', async () => {
+    const refuse = () => {
+      throw new DOMException('Refused', 'SecurityError')
+    }
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(refuse)
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(refuse)
+    const screen = openScreen(
+      [question({ question_id: 'F1', title: 'Hops' })],
+      [section({ question_id: 'F1' })],
+    )
+
+    await button(screen, '標為背熟').trigger('click')
+    expect(screen.get('article').text()).toContain('已背熟')
+    expect(screen.get('aside').text()).toContain('已背熟')
+    await button(screen, '改回還沒背熟').trigger('click')
+    expect(screen.text()).not.toContain('已背熟')
+  })
+
+  it('ISSUE_5_a_question_without_an_answer_cannot_be_memorized', async () => {
+    // Even when it was memorized while it still had an answer.
+    await memorizeThenRewriteSaved((saved) => saved)
+
+    const screen = openScreen(
+      [question({ question_id: 'F1', title: 'Hops', answer_status: '尚無範本' })],
+      [],
+    )
+    expect(screen.get('article h2').text()).toContain('Hops')
+    expect(screen.text()).not.toMatch(/背熟/)
   })
 })

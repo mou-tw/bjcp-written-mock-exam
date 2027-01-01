@@ -8,10 +8,13 @@ import Tag from 'primevue/tag'
 import { ref } from 'vue'
 import type { QuestionGroup } from '../content/study'
 import type { Question } from '../content/types'
+import { useMemorizedStore } from '../stores/memorized'
 
 const props = defineProps<{ groups: readonly QuestionGroup[]; selected?: Question }>()
 // An event, not a model: picking the question already on screen has to be reported too.
 const emit = defineEmits<{ select: [question: Question] }>()
+
+const memorized = useMemorizedStore()
 
 const openGroups = ref(props.selected ? [props.selected.study_group] : [])
 </script>
@@ -44,6 +47,13 @@ const openGroups = ref(props.selected ? [props.selected.study_group] : [])
                     value="尚無範本"
                     data-ears="US-001-E9"
                   />
+                  <span v-else data-ears="US-001-E10 US-001-E11">
+                    <Tag
+                      v-if="memorized.isMemorized(question.question_id)"
+                      severity="secondary"
+                      value="已背熟"
+                    />
+                  </span>
                 </Button>
               </li>
             </ul>
@@ -106,6 +116,12 @@ ul {
   padding: 0.5rem 0.625rem;
   text-align: start;
   color: var(--p-text-color);
+}
+
+/* About as tall as the title, so the rows below barely move when a tag comes or goes. */
+.question .p-tag {
+  padding-block: 0;
+  vertical-align: middle;
 }
 
 .question-id {
