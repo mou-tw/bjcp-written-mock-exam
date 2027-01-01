@@ -9,6 +9,7 @@ function countBy<T>(items: readonly T[], key: (item: T) => string) {
 
 const isFilled = (value: unknown) => typeof value === 'string' && value.trim() !== ''
 
+// C-05 also asks for 已背熟 to survive closing the browser. US-001 adds that test.
 describe('published content', () => {
   it('C_05_C_11_has_answers_for_all_124_questions_and_124_true_false', () => {
     expect(countBy(questions, (q) => q.study_group)).toEqual({
@@ -19,6 +20,7 @@ describe('published content', () => {
     })
     expect(answerSections).toHaveLength(384)
     expect(trueFalseQuestions).toHaveLength(124)
+    expect(writingTips).toHaveLength(12)
 
     const answered = new Set(answerSections.map((s) => s.question_id))
     expect(questions.filter((q) => !answered.has(q.question_id))).toEqual([])

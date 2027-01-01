@@ -2,18 +2,18 @@ import { expect, test } from '@playwright/test'
 
 test('C_09_home_opens_with_the_published_content', async ({ page }) => {
   await page.goto('./')
-  const counts = page.getByRole('main')
-  await expect(counts).toContainText('申論題 124 題')
-  await expect(counts).toContainText('範本 384 段')
-  await expect(counts).toContainText('是非題 124 題')
+  const main = page.getByRole('main')
+  await expect(main).toContainText('申論題 124 題')
+  await expect(main).toContainText('範本 384 段')
+  await expect(main).toContainText('是非題 124 題')
 })
 
-for (const [path, heading] of [
-  ['./', '背範本'],
-  ['./#/true-false', '練是非題'],
-  ['./#/direction', '準備方向'],
+for (const [screen, path, heading] of [
+  ['study', './', '背範本'],
+  ['true_false', './#/true-false', '練是非題'],
+  ['direction', './#/direction', '準備方向'],
 ] as const) {
-  test(`C_09_reloading_${heading}_does_not_404`, async ({ page }) => {
+  test(`C_09_reloading_${screen}_screen_does_not_404`, async ({ page }) => {
     await page.goto(path)
     const response = await page.reload()
     expect(response?.status()).toBe(200)

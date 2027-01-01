@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import Button from 'primevue/button'
 import { RouterLink, RouterView } from 'vue-router'
-import { screens } from './router'
+import { appName, screens } from './router'
 </script>
 
 <template>
   <header class="app-bar">
-    <span class="app-name">BJCP 筆試範本複習</span>
+    <span class="app-name">{{ appName }}</span>
     <nav class="app-nav">
       <Button
         v-for="screen in screens"
