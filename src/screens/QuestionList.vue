@@ -9,10 +9,11 @@ import { ref } from 'vue'
 import type { QuestionGroup } from '../content/study'
 import type { Question } from '../content/types'
 
-defineProps<{ groups: readonly QuestionGroup[] }>()
-const selected = defineModel<Question>()
+const props = defineProps<{ groups: readonly QuestionGroup[]; selected?: Question }>()
+// An event, not a model: picking the question already on screen has to be reported too.
+const emit = defineEmits<{ select: [question: Question] }>()
 
-const openGroups = ref(selected.value ? [selected.value.study_group] : [])
+const openGroups = ref(props.selected ? [props.selected.study_group] : [])
 </script>
 
 <template>
@@ -33,7 +34,7 @@ const openGroups = ref(selected.value ? [selected.value.study_group] : [])
                   severity="secondary"
                   class="question"
                   :aria-current="question.question_id === selected?.question_id || undefined"
-                  @click="selected = question"
+                  @click="emit('select', question)"
                 >
                   <span class="question-id">{{ question.question_id }}</span>{{ ' ' }}
                   <span lang="en">{{ question.title }}</span>{{ ' ' }}

@@ -1,9 +1,10 @@
 import { expect, test } from '@playwright/test'
 
-test('US_001_E1_studies_the_kraeusening_question', async ({ page }) => {
+test('US_001_E1_US_001_E2_US_001_E3_studies_the_kraeusening_question', async ({ page }) => {
   await page.goto('./')
   const list = page.getByRole('complementary', { name: '題目清單' })
   const answer = page.getByRole('article')
+  const criteria = ['Kräusening（30%）', 'Adding gypsum（30%）', 'Fining（40%）']
 
   await test.step('pick the question from the list', async () => {
     // Scrolled down first: a newly picked question has to start from its top.
@@ -17,14 +18,37 @@ test('US_001_E1_studies_the_kraeusening_question', async ({ page }) => {
 
   await test.step('read the full answer, section by section', async () => {
     const sections = answer.locator('[data-ears~="US-001-E1"] section')
-    await expect(sections.getByRole('heading')).toHaveText([
-      'Kräusening（30%）',
-      'Adding gypsum（30%）',
-      'Fining（40%）',
-    ])
+    await expect(sections.getByRole('heading')).toHaveText(criteria)
     await expect(sections.nth(0)).toContainText('add freshly fermenting wort')
     await expect(sections.nth(1)).toContainText('gypsum = calcium sulfate')
     await expect(sections.nth(2)).toContainText('clearer beer, less chill haze')
+  })
+
+  await test.step('switch to the keywords', async () => {
+    await answer.getByRole('tab', { name: '關鍵字提示' }).click()
+    const sections = answer.locator('section')
+    await expect(sections.getByRole('heading')).toHaveText(criteria)
+    await expect(
+      sections.nth(1).locator('[data-ears~="US-001-E2"]').getByRole('listitem'),
+    ).toHaveText([
+      'calcium sulfate; Burtonizing',
+      'calcium + phosphates → pH 5.1 to 5.5 → conversion, fewer tannins',
+      'sulfate → stronger bitterness, drier',
+      'good: British Bitters, English IPA; not: Czech Premium Pale Lager',
+      'too much: astringency',
+    ])
+    await expect(answer).not.toContainText('add freshly fermenting wort')
+    await expect(answer).not.toContainText('出處：')
+  })
+
+  await test.step('switch to the question only', async () => {
+    await answer.getByRole('tab', { name: '只看題目' }).click()
+    await expect(answer).toContainText('Define kräusening')
+    await expect(answer).toContainText('建議作答時間：12 分鐘')
+    // Nothing but the criteria and their weights is left.
+    await expect(answer.locator('[data-ears~="US-001-E3"]')).toHaveText(
+      /^\s*評分項目（配分）\s*Kräusening（30%）\s*Adding gypsum（30%）\s*Fining（40%）\s*$/,
+    )
   })
 })
 
