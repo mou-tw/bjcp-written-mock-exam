@@ -7,6 +7,9 @@ node_modules/
 dist/
 *.local
 
+# Agent worktrees
+.claude/worktrees/
+
 # 測試產出
 test-results/
 playwright-report/

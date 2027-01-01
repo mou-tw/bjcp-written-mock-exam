@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test'
 
-const localUrl = 'http://127.0.0.1:4173/bjcp-written-mock-exam/'
+const port = process.env.PREVIEW_PORT ?? '4173'
+const localUrl = `http://127.0.0.1:${port}/bjcp-written-mock-exam/`
 // Set SMOKE_URL to run the smoke tests against a deployed site instead of a local preview.
 const deployedUrl = process.env.SMOKE_URL
 
