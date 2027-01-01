@@ -11,7 +11,7 @@ export interface RoundItem {
   answer: boolean | null
 }
 
-export function startRound(questions: readonly TrueFalseQuestion[], mode: RoundMode): RoundItem[] {
+export function createRound(questions: readonly TrueFalseQuestion[], mode: RoundMode): RoundItem[] {
   const shuffled = shuffle(questions)
   return (mode === 'draw20' ? shuffled.slice(0, 20) : shuffled).map((question, index) => ({
     order: index + 1,
