@@ -7,7 +7,7 @@ import TabPanels from 'primevue/tabpanels'
 import Tabs from 'primevue/tabs'
 import Tag from 'primevue/tag'
 import { computed, ref } from 'vue'
-import { groupQuestions } from '../content/study'
+import { groupQuestions, sectionsOf } from '../content/study'
 import type { AnswerSection, Question } from '../content/types'
 import { renderMarkdown } from '../markdown'
 import { useMemorizedStore } from '../stores/memorized'
@@ -36,14 +36,11 @@ const isMemorized = computed(
 )
 const mode = ref<Mode>('full')
 const sections = computed(() =>
-  props.answerSections
-    .filter((s) => s.question_id === selected.value?.question_id)
-    .sort((a, b) => a.section_order - b.section_order)
-    .map((s) => ({
-      ...s,
-      html: renderMarkdown(s.full_text, s.criterion),
-      keywordList: s.keywords.split('\n'),
-    })),
+  sectionsOf(selected.value, props.answerSections).map((s) => ({
+    ...s,
+    html: renderMarkdown(s.full_text, s.criterion),
+    keywordList: s.keywords.split('\n'),
+  })),
 )
 
 function open(question: Question) {
@@ -192,13 +189,9 @@ p {
   overflow-wrap: anywhere;
 }
 
-/* Aura's default colours for the selected tab are below 4.5:1. The line below it stays, so the
-   selected mode does not rely on colour alone. */
+/* A thicker line below the selected mode, so it does not rely on colour alone. */
 .modes {
-  --p-tabs-tab-active-color: var(--p-primary-700);
-  --p-tabs-active-bar-background: var(--p-primary-700);
   --p-tabs-active-bar-height: 2px;
-  --p-tabs-tab-color: var(--p-surface-600);
   --p-tabs-tab-padding: 0.625rem 1rem;
   --p-tabs-tabpanel-padding: 0;
   margin-top: 0.75rem;

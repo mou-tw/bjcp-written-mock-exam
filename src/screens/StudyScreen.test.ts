@@ -2,6 +2,7 @@ import { mount, type VueWrapper } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import PrimeVue from 'primevue/config'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { nextTick } from 'vue'
 import type { AnswerSection, Question } from '../content/types'
 import StudyScreen from './StudyScreen.vue'
 
@@ -268,22 +269,60 @@ describe('study screen', () => {
     expect(screen.get('article').text()).toContain('已背熟')
   })
 
-  it('ISSUE_5_keeps_working_when_the_browser_refuses_storage', async () => {
-    const refuse = () => {
-      throw new DOMException('Refused', 'SecurityError')
-    }
-    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(refuse)
-    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(refuse)
-    const screen = openScreen(
-      [question({ question_id: 'F1', title: 'Hops' })],
-      [section({ question_id: 'F1' })],
+  // Every openScreen has its own store, like a browser tab. Both share localStorage.
+  function openTab() {
+    return openScreen(
+      [
+        question({ question_id: 'F1', title: 'Hops' }),
+        question({ question_id: 'F2', title: 'Water', group_order: 2 }),
+      ],
+      [section({ question_id: 'F1' }), section({ question_id: 'F2' })],
     )
+  }
+  const memorizedInList = (screen: VueWrapper) =>
+    screen
+      .findAll('aside li')
+      .filter((item) => item.text().includes('已背熟'))
+      .map((item) => item.text().slice(0, 2))
+
+  it.each<[string, ('getItem' | 'setItem')[]]>([
+    ['storage', ['getItem', 'setItem']],
+    ['writes', ['setItem']],
+  ])('ISSUE_5_keeps_working_when_the_browser_refuses_%s', async (_, refused) => {
+    for (const method of refused) {
+      vi.spyOn(Storage.prototype, method).mockImplementation(() => {
+        throw new DOMException('Refused', 'SecurityError')
+      })
+    }
+    const screen = openTab()
 
     await button(screen, '標為背熟').trigger('click')
     expect(screen.get('article').text()).toContain('已背熟')
-    expect(screen.get('aside').text()).toContain('已背熟')
+    await button(screen, 'Water').trigger('click')
+    await button(screen, '標為背熟').trigger('click')
+    expect(memorizedInList(screen)).toEqual(['F1', 'F2'])
     await button(screen, '改回還沒背熟').trigger('click')
-    expect(screen.text()).not.toContain('已背熟')
+    expect(memorizedInList(screen)).toEqual(['F1'])
+  })
+
+  it('ISSUE_5_keeps_marks_made_in_another_tab', async () => {
+    const [first, second] = [openTab(), openTab()]
+    await button(first, '標為背熟').trigger('click')
+    await button(second, 'Water').trigger('click')
+    await button(second, '標為背熟').trigger('click')
+
+    expect(memorizedInList(openTab())).toEqual(['F1', 'F2'])
+  })
+
+  it('ISSUE_5_shows_marks_made_in_another_tab', async () => {
+    const [first, second] = [openTab(), openTab()]
+    await button(first, '標為背熟').trigger('click')
+    // The browser sends this to the other tabs; jsdom has only one window.
+    window.dispatchEvent(new StorageEvent('storage', { key: localStorage.key(0) }))
+    await nextTick()
+
+    expect(memorizedInList(second)).toEqual(['F1'])
+    expect(second.get('article').text()).toContain('改回還沒背熟')
   })
 
   it('ISSUE_5_a_question_without_an_answer_cannot_be_memorized', async () => {

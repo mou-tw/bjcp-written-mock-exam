@@ -2,10 +2,19 @@
 const key = 'bjcp-written-mock-exam:memorized'
 const version = 1
 
-/** The question_id of every memorized question. Data it cannot read counts as no record. */
-export function loadMemorized(): string[] {
+/**
+ * The question_id of every memorized question. Data it does not recognize counts as no record;
+ * undefined means the browser refused to read.
+ */
+export function loadMemorized(): string[] | undefined {
+  let text: string | null
   try {
-    const saved = JSON.parse(localStorage.getItem(key) ?? 'null')
+    text = localStorage.getItem(key)
+  } catch {
+    return undefined
+  }
+  try {
+    const saved = JSON.parse(text ?? 'null')
     const ids: unknown = saved?.version === version ? saved.question_ids : undefined
     return Array.isArray(ids) && ids.every((id) => typeof id === 'string') ? ids : []
   } catch {
@@ -13,11 +22,19 @@ export function loadMemorized(): string[] {
   }
 }
 
-/** Without storage the marks last until the page is closed. */
-export function saveMemorized(questionIds: readonly string[]) {
+/** False when storage is blocked or full. */
+export function saveMemorized(questionIds: readonly string[]): boolean {
   try {
     localStorage.setItem(key, JSON.stringify({ version, question_ids: questionIds }))
+    return true
   } catch {
-    // Blocked or full: studying goes on.
+    return false
   }
+}
+
+/** Calls back when another tab saves. The key is null when it clears all storage. */
+export function onMemorizedSaved(callback: () => void) {
+  window.addEventListener('storage', (event) => {
+    if (event.key === key || event.key === null) callback()
+  })
 }

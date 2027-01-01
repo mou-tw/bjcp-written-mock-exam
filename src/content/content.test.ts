@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { answerSections, questions, trueFalseQuestions, writingTips } from './index'
 import { groupQuestions } from './study'
+import type { Question } from './types'
 
 function countBy<T>(items: readonly T[], key: (item: T) => string) {
   const counts: Record<string, number> = {}
@@ -102,6 +103,16 @@ describe('published content', () => {
         Array.from({ length: group.questions.length }, (_, i) => i + 1),
       )
     }
+
+    // 風格比較: the three styles that come up most often in the question bank come first.
+    const stylesOf = (q: Question) => q.title.split(' / ')
+    const comparisons = groups[3]?.questions ?? []
+    expect(comparisons.filter((q) => stylesOf(q).length !== 3)).toEqual([])
+    const appearances = countBy(comparisons.flatMap(stylesOf), (style) => style)
+    const totals = comparisons.map((q) =>
+      stylesOf(q).reduce((sum, style) => sum + (appearances[style] ?? 0), 0),
+    )
+    expect(totals).toEqual([...totals].sort((a, b) => b - a))
   })
 
   it('BR_05_every_question_describes_the_same_style_word_for_word', () => {

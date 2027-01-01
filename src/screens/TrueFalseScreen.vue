@@ -7,7 +7,7 @@ import Message from 'primevue/message'
 import SelectButton from 'primevue/selectbutton'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
 import type { TrueFalseQuestion } from '../content/types'
-import { startRound, type RoundItem, type RoundMode } from './trueFalseRound'
+import { createRound, type RoundItem, type RoundMode } from './trueFalseRound'
 import TrueFalseStartButtons from './TrueFalseStartButtons.vue'
 
 const props = defineProps<{ trueFalseQuestions: readonly TrueFalseQuestion[] }>()
@@ -30,7 +30,7 @@ const heading = useTemplateRef('heading')
 
 function start(newMode: RoundMode) {
   mode.value = newMode
-  round.value = startRound(props.trueFalseQuestions, newMode)
+  round.value = createRound(props.trueFalseQuestions, newMode)
   return show('answering')
 }
 
@@ -53,7 +53,7 @@ onBeforeUnmount(() => window.removeEventListener('pageshow', resetRestoredPage))
 </script>
 
 <template>
-  <div class="true-false">
+  <div>
     <h1 ref="heading" tabindex="-1">
       {{ phase === 'submitted' ? '這一輪的結果' : '練是非題' }}
     </h1>
@@ -150,12 +150,6 @@ onBeforeUnmount(() => window.removeEventListener('pageshow', resetRestoredPage))
 </template>
 
 <style scoped>
-/* Aura's default colours for these are below 4.5:1 on their background. */
-.true-false {
-  --p-message-info-color: var(--p-blue-800);
-  --p-message-success-color: var(--p-green-800);
-}
-
 /* Focused by script only, to tell screen readers what replaced the last view. */
 h1:focus {
   outline: none;
