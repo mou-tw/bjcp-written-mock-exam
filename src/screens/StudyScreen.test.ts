@@ -1,6 +1,6 @@
-import { mount } from '@vue/test-utils'
+import { mount, type VueWrapper } from '@vue/test-utils'
 import PrimeVue from 'primevue/config'
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import type { AnswerSection, Question } from '../content/types'
 import StudyScreen from './StudyScreen.vue'
 
@@ -38,6 +38,24 @@ function openScreen(questions: Question[], answerSections: AnswerSection[]) {
   })
 }
 
+function button(screen: VueWrapper, name: string) {
+  const found = screen.findAll('button').find((element) => element.text().includes(name))
+  if (!found) throw new Error(`No button named ${name}`)
+  return found
+}
+
+// jsdom has no layout, so it lacks the observer PrimeVue uses to place the line under a tab.
+beforeAll(() => {
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  )
+})
+
 describe('study screen', () => {
   it('ISSUE_3_opens_the_first_question_in_study_order_that_has_an_answer', () => {
     const screen = openScreen(
@@ -56,6 +74,58 @@ describe('study screen', () => {
     expect(answer.get('h2').text()).toMatch(/^F2\s+Water$/)
     expect(answer.text()).toContain('Water answer.')
     expect(answer.text()).not.toContain('Porter answer.')
+  })
+
+  it('US_001_E4_shows_only_the_question_and_disables_the_modes_when_there_is_no_answer', async () => {
+    const screen = openScreen(
+      [
+        question({ question_id: 'F1', title: 'Hops' }),
+        question({
+          question_id: 'F2',
+          title: 'Water',
+          prompt: 'Discuss brewing water.',
+          minutes: 15,
+          group_order: 2,
+          answer_status: '尚無範本',
+        }),
+      ],
+      [section({ question_id: 'F1' })],
+    )
+    await button(screen, 'Water').trigger('click')
+
+    const shown = screen.get('article')
+    expect(shown.text().replace(/\s+/g, '')).toBe(
+      'F2Water題目內容Discussbrewingwater.建議作答時間：15分鐘' +
+        '完整版關鍵字提示只看題目這題還沒有範本',
+    )
+    const modes = shown.findAll('[role="tab"]')
+    expect(modes.map((mode) => mode.text())).toEqual(['完整版', '關鍵字提示', '只看題目'])
+    for (const mode of modes) {
+      expect(mode.attributes()).toHaveProperty('disabled')
+      expect(mode.attributes('aria-selected')).toBe('false')
+    }
+  })
+
+  it('ISSUE_4_returns_to_the_full_answer_whenever_a_question_is_picked', async () => {
+    const screen = openScreen(
+      [
+        question({ question_id: 'F1', title: 'Hops' }),
+        question({ question_id: 'F2', title: 'Water', group_order: 2 }),
+      ],
+      [
+        section({ question_id: 'F1', full_text: 'Hops answer.' }),
+        section({ question_id: 'F2', full_text: 'Water answer.' }),
+      ],
+    )
+
+    // The draft does the same when the question already on screen is picked again.
+    for (const title of ['Water', 'Water', 'Hops']) {
+      await button(screen, '只看題目').trigger('click')
+      expect(screen.get('article').text()).not.toContain('answer.')
+      await button(screen, title).trigger('click')
+      expect(screen.get('article').text()).toContain(`${title} answer.`)
+      expect(button(screen, '完整版').attributes('aria-selected')).toBe('true')
+    }
   })
 
   it('US_001_E9_marks_questions_without_an_answer_in_the_list', () => {
@@ -97,15 +167,24 @@ describe('study screen', () => {
     )
   })
 
-  it('C_08_marks_questions_and_answers_as_english_and_the_interface_as_chinese', () => {
+  it('C_08_marks_questions_and_answers_as_english_and_the_interface_as_chinese', async () => {
     const screen = openScreen(
       [question({ question_id: 'F1', title: 'Hops', prompt: 'Discuss hops.' })],
-      [section({ question_id: 'F1', criterion: 'Aroma', full_text: 'Floral.' })],
+      [
+        section({
+          question_id: 'F1',
+          criterion: 'Aroma',
+          full_text: 'Floral.',
+          keywords: 'citrus',
+        }),
+      ],
     )
     // The page itself is zh-Hant, so anything outside lang="en" is read as Chinese.
-    const english = screen.findAll('[lang="en"]').map((element) => element.text())
+    const english = () => screen.findAll('[lang="en"]').map((element) => element.text())
 
-    expect(english).toEqual(['Hops', 'Hops', 'Discuss hops.', 'Aroma', 'Floral.'])
+    expect(english()).toEqual(['Hops', 'Hops', 'Discuss hops.', 'Aroma', 'Floral.'])
+    await button(screen, '關鍵字提示').trigger('click')
+    expect(english()).toEqual(['Hops', 'Hops', 'Discuss hops.', 'Aroma', 'citrus'])
     for (const text of ['題目清單', '固定申論（1 題）', '題目內容', '建議作答時間：12 分鐘']) {
       expect(screen.text()).toContain(text)
     }
