@@ -1,6 +1,9 @@
 import { expect, test } from '@playwright/test'
 
-test('US_001_E1_US_001_E2_US_001_E3_studies_the_kraeusening_question', async ({ page }) => {
+test('US_001_E1_US_001_E2_US_001_E3_US_001_E10_US_001_E11_C_05_BR_01_C_01_C_02_studies_and_memorizes_the_kraeusening_question', async ({
+  page,
+  context,
+}) => {
   await page.goto('./')
   const list = page.getByRole('complementary', { name: '題目清單' })
   const answer = page.getByRole('article')
@@ -49,6 +52,38 @@ test('US_001_E1_US_001_E2_US_001_E3_studies_the_kraeusening_question', async ({ 
     await expect(answer.locator('[data-ears~="US-001-E3"]')).toHaveText(
       /^\s*評分項目（配分）\s*Kräusening（30%）\s*Adding gypsum（30%）\s*Fining（40%）\s*$/,
     )
+  })
+
+  await test.step('mark it as memorized', async () => {
+    await expect(list.getByText('已背熟')).toHaveCount(0)
+    await answer.getByRole('button', { name: '標為背熟' }).click()
+    await expect(answer.locator('[data-ears~="US-001-E10"]')).toContainText('已背熟')
+    await expect(list.getByRole('button', { name: 'T9 ' })).toContainText('已背熟')
+    await expect(list.getByText('已背熟')).toHaveCount(1)
+  })
+
+  await page.close()
+  const reopened = await context.newPage()
+  await reopened.goto('./')
+  const reopenedItem = reopened
+    .getByRole('complementary', { name: '題目清單' })
+    .getByRole('button', { name: 'T9 ' })
+  const reopenedAnswer = reopened.getByRole('article')
+
+  await test.step('find it still memorized after closing the page', async () => {
+    await expect(reopenedItem).toContainText('已背熟')
+    await reopenedItem.click()
+    await expect(reopenedAnswer.locator('[data-ears~="US-001-E10"]')).toContainText('已背熟')
+  })
+
+  await test.step('change it back to not memorized', async () => {
+    await reopenedAnswer.getByRole('button', { name: '改回還沒背熟' }).click()
+    await expect(reopenedAnswer.getByRole('button', { name: '標為背熟' })).toBeVisible()
+    await expect(reopenedAnswer.getByText('已背熟')).toHaveCount(0)
+    await expect(reopenedItem).not.toContainText('已背熟')
+    await reopened.reload()
+    await expect(reopenedItem).toBeVisible()
+    await expect(reopenedItem).not.toContainText('已背熟')
   })
 })
 

@@ -152,14 +152,6 @@ onBeforeUnmount(() => window.removeEventListener('pageshow', resetRestoredPage))
 <style scoped>
 /* Aura's default colours for these are below 4.5:1 on their background. */
 .true-false {
-  --p-button-primary-background: var(--p-primary-700);
-  --p-button-primary-border-color: var(--p-primary-700);
-  --p-button-primary-hover-background: var(--p-primary-800);
-  --p-button-primary-hover-border-color: var(--p-primary-800);
-  --p-button-primary-active-background: var(--p-primary-900);
-  --p-button-primary-active-border-color: var(--p-primary-900);
-  --p-button-outlined-secondary-color: var(--p-surface-700);
-  --p-button-outlined-secondary-border-color: var(--p-surface-500);
   --p-message-info-color: var(--p-blue-800);
   --p-message-success-color: var(--p-green-800);
 }

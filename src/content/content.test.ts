@@ -10,7 +10,7 @@ function countBy<T>(items: readonly T[], key: (item: T) => string) {
 
 const isFilled = (value: unknown) => typeof value === 'string' && value.trim() !== ''
 
-// C-05 also asks for 已背熟 to survive closing the browser. US-001 adds that test.
+// The other part of C-05, 已背熟 surviving a closed page, is in the US-001 main flow.
 describe('published content', () => {
   it('C_05_C_10_C_11_has_answers_for_all_124_questions_and_124_true_false', () => {
     expect(countBy(questions, (q) => q.study_group)).toEqual({

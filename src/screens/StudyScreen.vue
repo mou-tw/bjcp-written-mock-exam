@@ -1,13 +1,16 @@
 <script setup lang="ts">
+import Button from 'primevue/button'
 import Tab from 'primevue/tab'
 import TabList from 'primevue/tablist'
 import TabPanel from 'primevue/tabpanel'
 import TabPanels from 'primevue/tabpanels'
 import Tabs from 'primevue/tabs'
+import Tag from 'primevue/tag'
 import { computed, ref } from 'vue'
 import { groupQuestions } from '../content/study'
 import type { AnswerSection, Question } from '../content/types'
 import { renderMarkdown } from '../markdown'
+import { useMemorizedStore } from '../stores/memorized'
 import QuestionList from './QuestionList.vue'
 
 const modes = [
@@ -27,6 +30,10 @@ const groups = computed(() => groupQuestions(props.questions))
 const inStudyOrder = groups.value.flatMap((group) => group.questions)
 const selected = ref(inStudyOrder.find((q) => q.answer_status === '已有範本') ?? inStudyOrder[0])
 const hasAnswer = computed(() => selected.value?.answer_status === '已有範本')
+const memorized = useMemorizedStore()
+const isMemorized = computed(
+  () => hasAnswer.value && memorized.isMemorized(selected.value.question_id),
+)
 const mode = ref<Mode>('full')
 const sections = computed(() =>
   props.answerSections
@@ -52,10 +59,21 @@ function open(question: Question) {
   <div class="study">
     <QuestionList :selected="selected" :groups="groups" @select="open" />
     <article v-if="selected" :data-ears="hasAnswer ? undefined : 'US-001-E4'">
-      <h2>
-        <span class="label">{{ selected.question_id }}</span>{{ ' ' }}
-        <span lang="en">{{ selected.title }}</span>
-      </h2>
+      <div class="title-bar" :data-ears="hasAnswer ? 'US-001-E10 US-001-E11' : undefined">
+        <h2>
+          <span class="label">{{ selected.question_id }}</span>{{ ' ' }}
+          <span lang="en">{{ selected.title }}</span>
+        </h2>
+        <Tag v-if="isMemorized" severity="secondary" value="已背熟" />
+        <!-- One button with two labels, so keyboard focus stays on it after a press. -->
+        <Button
+          v-if="hasAnswer"
+          :label="isMemorized ? '改回還沒背熟' : '標為背熟'"
+          severity="secondary"
+          variant="outlined"
+          @click="memorized.setMemorized(selected.question_id, !isMemorized)"
+        />
+      </div>
       <p>
         <span class="label">題目內容</span><br />
         <span lang="en">{{ selected.prompt }}</span>
@@ -130,8 +148,23 @@ article {
   border-radius: var(--p-content-border-radius);
 }
 
+.title-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.title-bar > :not(h2) {
+  flex: none;
+}
+
+.title-bar > button {
+  margin-inline-start: auto;
+}
+
 h2 {
-  margin: 0 0 0.75rem;
+  margin: 0;
   font-size: 1.25rem;
 }
 
