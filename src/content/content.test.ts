@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { answerSections, questions, trueFalseQuestions, writingTips } from './index'
+import { groupQuestions } from './study'
+import type { Question } from './types'
 
 function countBy<T>(items: readonly T[], key: (item: T) => string) {
   const counts: Record<string, number> = {}
@@ -9,9 +11,9 @@ function countBy<T>(items: readonly T[], key: (item: T) => string) {
 
 const isFilled = (value: unknown) => typeof value === 'string' && value.trim() !== ''
 
-// C-05 also asks for 已背熟 to survive closing the browser. US-001 adds that test.
+// The other part of C-05, 已背熟 surviving a closed page, is in the US-001 main flow.
 describe('published content', () => {
-  it('C_05_C_11_has_answers_for_all_124_questions_and_124_true_false', () => {
+  it('C_05_C_10_C_11_has_answers_for_all_124_questions_and_124_true_false', () => {
     expect(countBy(questions, (q) => q.study_group)).toEqual({
       固定申論: 7,
       啤酒特性: 14,
@@ -74,5 +76,73 @@ describe('published content', () => {
     const totals: Record<string, number> = {}
     for (const s of answerSections) totals[s.question_id] = (totals[s.question_id] ?? 0) + s.weight
     expect(Object.entries(totals).filter(([, total]) => total !== 100)).toEqual([])
+  })
+
+  it('BR_02_questions_are_grouped_and_sorted_in_study_order', () => {
+    // Shuffled, so the order cannot come from the file.
+    const groups = groupQuestions([...questions].reverse())
+
+    expect(groups.map((g) => [g.name, g.questions.length])).toEqual([
+      ['固定申論', 7],
+      ['啤酒特性', 14],
+      ['配方', 12],
+      ['風格比較', 91],
+    ])
+    // 固定申論 follows the official question numbers.
+    expect(groups[0]?.questions.map((q) => q.question_id)).toEqual([
+      'T3',
+      'T4',
+      'T8',
+      'T9',
+      'T11',
+      'T13',
+      'T15',
+    ])
+    for (const group of groups) {
+      expect(group.questions.map((q) => q.group_order)).toEqual(
+        Array.from({ length: group.questions.length }, (_, i) => i + 1),
+      )
+    }
+
+    // 風格比較: the three styles that come up most often in the question bank come first.
+    const stylesOf = (q: Question) => q.title.split(' / ')
+    const comparisons = groups[3]?.questions ?? []
+    expect(comparisons.filter((q) => stylesOf(q).length !== 3)).toEqual([])
+    const appearances = countBy(comparisons.flatMap(stylesOf), (style) => style)
+    const totals = comparisons.map((q) =>
+      stylesOf(q).reduce((sum, style) => sum + (appearances[style] ?? 0), 0),
+    )
+    expect(totals).toEqual([...totals].sort((a, b) => b - a))
+  })
+
+  it('BR_05_every_question_describes_the_same_style_word_for_word', () => {
+    const comparisons = new Set(
+      questions.filter((q) => q.study_group === '風格比較').map((q) => q.question_id),
+    )
+    // A description starts with a line that holds only the bold style name.
+    const descriptions = answerSections
+      .filter((s) => comparisons.has(s.question_id) && s.section_order === 1)
+      .flatMap((s) => s.full_text.split(/^(?=\*\*[^*\n]+\*\*$)/m))
+      .map((text) => text.trim())
+    expect(descriptions).toHaveLength(91 * 3)
+
+    const byStyle = new Map<string, Set<string>>()
+    for (const text of descriptions) {
+      const style = text.split('\n', 1)[0] ?? ''
+      expect(style).toMatch(/^\*\*.+\*\*$/)
+      byStyle.set(style, (byStyle.get(style) ?? new Set()).add(text))
+    }
+    const inconsistent = [...byStyle].filter(([, texts]) => texts.size > 1)
+    expect(inconsistent.map(([style]) => style)).toEqual([])
+  })
+
+  it('BR_06_every_question_has_the_suggested_time_of_its_type', () => {
+    const minutes = { 風格比較: 18, 配方: 20, 啤酒特性: 15, 原料與製程: 12 }
+    const wrong = questions.filter(
+      (q) =>
+        // The 啤酒特性 group practises one characteristic at a time.
+        q.minutes !== (q.study_group === '啤酒特性' ? 5 : minutes[q.question_type]),
+    )
+    expect(wrong).toEqual([])
   })
 })

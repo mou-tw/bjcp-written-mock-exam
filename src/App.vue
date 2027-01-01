@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import Button from 'primevue/button'
-import { RouterLink, RouterView } from 'vue-router'
+import { RouterLink, RouterView, useRoute } from 'vue-router'
 import { appName, screens } from './router'
+
+const route = useRoute()
 </script>
 
 <template>
@@ -20,7 +22,7 @@ import { appName, screens } from './router'
       </Button>
     </nav>
   </header>
-  <main class="app-main">
+  <main class="app-main" :class="{ 'full-width': route.meta.fullWidth }">
     <RouterView />
   </main>
 </template>
@@ -61,5 +63,10 @@ import { appName, screens } from './router'
 .app-main {
   max-width: 1100px;
   padding: 1.25rem;
+}
+
+.app-main.full-width {
+  max-width: none;
+  padding: 0;
 }
 </style>
