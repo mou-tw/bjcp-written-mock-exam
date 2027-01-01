@@ -17,14 +17,24 @@ const answerOptions = [
   { label: '錯', value: false },
 ]
 
+type Phase = 'notStarted' | 'answering' | 'submitted' | 'allAnswers'
+const headings: Record<Phase, string> = {
+  notStarted: '練是非題',
+  answering: '練是非題',
+  submitted: '這一輪的結果',
+  allAnswers: '全部題目和答案',
+}
+
 // The round lives only in this component, so leaving the screen drops it (US-005-E5).
-const phase = ref<'notStarted' | 'answering' | 'submitted'>('notStarted')
+const phase = ref<Phase>('notStarted')
 const mode = ref<RoundMode>('draw20')
 const round = ref<RoundItem[]>([])
 const answeredCount = computed(() => round.value.filter((item) => item.answer !== null).length)
 
 const misses = computed(() => round.value.filter((item) => item.answer !== item.question.is_true))
 const answerText = (answer: boolean | null) => (answer === null ? '沒有回答' : answer ? '對' : '錯')
+
+const byNumber = computed(() => [...props.trueFalseQuestions].sort((a, b) => a.tf_no - b.tf_no))
 
 const heading = useTemplateRef('heading')
 
@@ -35,7 +45,7 @@ function start(newMode: RoundMode) {
 }
 
 /** The pressed button disappears, so keyboard focus moves to the heading of what replaced it. */
-async function show(newPhase: 'answering' | 'submitted') {
+async function show(newPhase: Phase) {
   phase.value = newPhase
   await nextTick()
   document.documentElement.scrollTop = 0
@@ -55,7 +65,7 @@ onBeforeUnmount(() => window.removeEventListener('pageshow', resetRestoredPage))
 <template>
   <div>
     <h1 ref="heading" tabindex="-1">
-      {{ phase === 'submitted' ? '這一輪的結果' : '練是非題' }}
+      {{ headings[phase] }}
     </h1>
 
     <template v-if="trueFalseQuestions.length === 0">
@@ -69,7 +79,7 @@ onBeforeUnmount(() => window.removeEventListener('pageshow', resetRestoredPage))
         <p class="muted">抽 20 題：從 124 題隨機抽出，題目不重複，和正式考試的題數相同。</p>
         <p class="muted">練全部 124 題：全部題目隨機排序，每題出現一次，不計算扣分。</p>
         <p class="muted">還沒交卷就離開這個畫面，作答不會保留。</p>
-        <TrueFalseStartButtons @start="start" />
+        <TrueFalseStartButtons @start="start" @show-answers="show('allAnswers')" />
       </template>
     </Card>
 
@@ -110,6 +120,23 @@ onBeforeUnmount(() => window.removeEventListener('pageshow', resetRestoredPage))
       </div>
     </template>
 
+    <template v-else-if="phase === 'allAnswers'">
+      <TrueFalseStartButtons class="above-list" showing-answers @start="start" />
+      <DataTable :value="byNumber" data-key="tf_no" class="list">
+        <Column field="tf_no" header="題號" body-class="muted" />
+        <Column header="題目內容">
+          <template #body="{ data }">
+            <span lang="en">{{ data.statement }}</span>
+          </template>
+        </Column>
+        <Column header="正確答案" body-class="result">
+          <template #body="{ data }">
+            <strong>{{ answerText(data.is_true) }}</strong>
+          </template>
+        </Column>
+      </DataTable>
+    </template>
+
     <template v-else>
       <Message v-if="misses.length === 0" severity="success" data-ears="US-005-E6">
         <strong>{{ mode === 'draw20' ? '全部答對，不會被扣分' : '全部答對' }}</strong>
@@ -144,7 +171,7 @@ onBeforeUnmount(() => window.removeEventListener('pageshow', resetRestoredPage))
           </Column>
         </DataTable>
       </div>
-      <TrueFalseStartButtons @start="start" />
+      <TrueFalseStartButtons @start="start" @show-answers="show('allAnswers')" />
     </template>
   </div>
 </template>
@@ -153,6 +180,10 @@ onBeforeUnmount(() => window.removeEventListener('pageshow', resetRestoredPage))
 /* Focused by script only, to tell screen readers what replaced the last view. */
 h1:focus {
   outline: none;
+}
+
+.above-list {
+  margin-block: 0 1rem;
 }
 
 h2 {

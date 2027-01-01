@@ -95,9 +95,39 @@ it('US_005_E5_drops_the_round_when_leaving_before_submitting', async () => {
   expect(reopened.find('table').exists()).toBe(false)
 })
 
-it('ISSUE_6_disables_both_start_buttons_without_questions', () => {
+const showAll = '看全部題目和答案'
+
+it('ISSUE_8_lists_every_question_with_its_answer_by_number', async () => {
+  // Shuffled, so the order cannot come from the content.
+  const screen = openScreen([testQuestions[2]!, testQuestions[0]!, testQuestions[1]!])
+  await button(screen, showAll).trigger('click')
+
+  const rows = screen.findAll('tbody tr').map((r) => r.findAll('td').map((cell) => cell.text()))
+  expect(rows).toEqual([
+    ['7', 'A test statement that is true.', '對'],
+    ['30', 'A test statement that is false.', '錯'],
+    ['92', 'Another test statement that is true.', '對'],
+  ])
+
+  await button(screen, '抽 20 題').trigger('click')
+  expect(ears(screen, 'US-005-E4').text()).toBe('已回答 0／3')
+  expect(screen.text()).not.toContain('正確答案')
+})
+
+it('ISSUE_8_offers_the_answers_only_before_and_after_a_round', async () => {
+  const offered = () => screen.findAll('button').some((b) => b.text() === showAll)
+  const screen = openScreen()
+  expect(offered()).toBe(true)
+  await button(screen, '抽 20 題').trigger('click')
+  expect(offered()).toBe(false)
+  await button(screen, '交卷').trigger('click')
+  await button(screen, showAll).trigger('click')
+  expect(screen.findAll('tbody tr')).toHaveLength(3)
+})
+
+it('ISSUE_6_ISSUE_8_disables_every_button_without_questions', () => {
   const screen = openScreen([])
   expect(screen.text()).toContain('還沒有是非題')
-  for (const name of ['抽 20 題', '練全部 124 題'])
+  for (const name of ['抽 20 題', '練全部 124 題', showAll])
     expect(button(screen, name).attributes()).toHaveProperty('disabled')
 })
