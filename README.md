@@ -21,8 +21,21 @@
 | `docs/requirements/` | 需求包，第一批開發的依據 |
 | `docs/content/` | 正式內容：124 題範本、關鍵字、124 題是非題，App 要載入這裡的 |
 | `docs/screens/` | Lo-fi 畫面，正式畫面的底稿；打開 `index.html` 就能點 |
+| `src/` | App 的程式碼；`src/content/` 載入並檢查正式內容 |
+| `e2e/` | 端對端測試（`*.e2e.ts`）與冒煙測試（`*.smoke.ts`） |
 
-程式碼和測試的資料夾還沒有，由 `docs/NEXT-STEPS.md`「最小可運行骨架」建立。
+## 開發指令
+
+需要 Node.js 24 以上。第一次先執行 `npm ci` 和 `npx playwright install chromium`。
+
+| 指令 | 做什麼 |
+|---|---|
+| `npm run dev` | 開發時打開網頁 |
+| `npm run build`、`npm run preview` | 建置，再打開建置後的網頁：http://127.0.0.1:4173/bjcp-written-mock-exam/ |
+| `npm run lint`、`npm run format:check`、`npm run typecheck` | 風格與型別檢查；`npm run format` 自動排版 |
+| `npm run test:unit` | 單元測試 |
+| `npm run test:e2e` | 端對端測試，先執行 `npm run build` |
+| `npm run smoke` | 從乾淨狀態安裝、建置，確認網頁打得開、內容都在、重新整理不會 404 |
 
 ## 需求要改時
 

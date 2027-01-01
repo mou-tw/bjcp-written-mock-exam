@@ -1,0 +1,9 @@
+dist/
+coverage/
+playwright-report/
+test-results/
+package-lock.json
+# Handoff documents and generated content are kept exactly as delivered.
+docs/
+.claude/
+*.md
