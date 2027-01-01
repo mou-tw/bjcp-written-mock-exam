@@ -62,4 +62,10 @@ import { appName, screens } from './router'
   max-width: 1100px;
   padding: 1.25rem;
 }
+
+/* A screen with its own side list runs to the edges of the window. */
+.app-main:has(> .study) {
+  max-width: none;
+  padding: 0;
+}
 </style>

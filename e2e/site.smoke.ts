@@ -3,9 +3,14 @@ import { expect, test } from '@playwright/test'
 test('C_09_home_opens_with_the_published_content', async ({ page }) => {
   await page.goto('./')
   const main = page.getByRole('main')
-  await expect(main).toContainText('申論題 124 題')
-  await expect(main).toContainText('範本 384 段')
-  await expect(main).toContainText('是非題 124 題')
+  for (const group of [
+    '固定申論（7 題）',
+    '啤酒特性（14 題）',
+    '配方（12 題）',
+    '風格比較（91 題）',
+  ]) {
+    await expect(main.getByRole('button', { name: group })).toBeVisible()
+  }
 })
 
 for (const [screen, path, heading] of [

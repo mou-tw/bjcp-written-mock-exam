@@ -1,5 +1,5 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
-import { trueFalseQuestions } from './content'
+import { answerSections, questions, trueFalseQuestions } from './content'
 import DirectionScreen from './screens/DirectionScreen.vue'
 import StudyScreen from './screens/StudyScreen.vue'
 import TrueFalseScreen from './screens/TrueFalseScreen.vue'
@@ -8,7 +8,7 @@ export const appName = 'BJCP 筆試範本複習'
 
 // Listed in the order of the top menu.
 export const screens = [
-  { path: '/', name: '背範本', component: StudyScreen },
+  { path: '/', name: '背範本', component: StudyScreen, props: { questions, answerSections } },
   {
     path: '/true-false',
     name: '練是非題',
