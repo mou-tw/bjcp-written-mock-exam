@@ -1,0 +1,22 @@
+:root {
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    'Microsoft JhengHei',
+    'PingFang TC',
+    sans-serif;
+  line-height: 1.55;
+  color: var(--p-text-color);
+  background: var(--p-surface-50);
+}
+
+h1 {
+  margin: 0 0 0.75rem;
+  font-size: 1.25rem;
+}

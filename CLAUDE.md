@@ -60,3 +60,16 @@ App 顯示的題目、範本、關鍵字、是非題都來自 `docs/content/`，
 - 使用者寫中文就回中文。
 - 程式碼、識別名稱、commit 訊息用英文，除非使用者另有要求。
 
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live in GitHub Issues (`mou-tw/bjcp-written-mock-exam`), managed with the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` at the repo root plus `docs/adr/`. See `docs/agents/domain.md`.
